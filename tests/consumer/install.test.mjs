@@ -6,14 +6,17 @@
 //                   which Vite cannot catch.
 //
 // It runs offline. The registry is built into a temporary folder and served on a local port, npm installs from the
-// cache the repository's own install filled, and every other request goes to that server as a proxy, which refuses
+// cache prepared below, and every other request goes to that server as a proxy, which refuses
 // it. The fixtures' components.json leave tailwind.baseColor empty for this reason: with a base color, shadcn add
 // downloads ui.shadcn.com/r/colors/<color>.json, which Fineliner's files do not use.
 //
-// Next.js is not one of the repository's dependencies, so the cache needs it and its dependencies (including the
-// SWC binary for this platform) added once, online. From an empty folder outside the repository:
-//   npm install --no-save next@16.4.4 @tailwindcss/postcss@4.3.3
-// (npm cache add next@16.4.4 alone adds only next's own tarball, not its dependencies.)
+// Prime the cache once online. npm ci can leave out registry metadata and Next.js is a fixture-only dependency.
+// For each fixture, copy just its package.json into a separate empty directory outside this repo. In each, run
+//   npm install --ignore-scripts --no-audit --no-fund
+//   npm install --ignore-scripts --no-audit --no-fund "cn@^0.5.1" "@base-ui/react@^1.9.0" "class-variance-authority@^0.7.1" "lucide-react@^1.66.0" "recharts@^3.10.1"
+// Use the versions requested by shadcn if the registry changes. Offline npm can resolve different transitive
+// versions. For ENOTCACHED, use npm cache add with the exact missing registry.npmjs.org package or tarball URL,
+// then rerun the test from the repo. Keep the offline proxy in place.
 //
 //   npm run test:consumer
 import assert from "node:assert/strict"
