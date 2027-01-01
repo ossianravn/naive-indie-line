@@ -70,7 +70,8 @@ const PAD = 8
  * masked group reaches as far as its mask (the whole room), so the copy clips to the box (fl-part in drawing.css).
  */
 function boxOf(takes: SVGSVGElement[], groups: string) {
-  const room = takes[0].getBoundingClientRect()
+  const room = takes[0]?.getBoundingClientRect()
+  if (!room) return undefined
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   for (const take of takes)
     take.querySelectorAll(groups).forEach((g) => {
@@ -108,7 +109,9 @@ export function setHot(el: HTMLElement, key: string | undefined) {
   if (key === undefined) return void delete el.dataset.hot
   const takes = [...el.children].filter((c) => c instanceof SVGSVGElement)
   const groups = `g[data-k="${CSS.escape(key)}"]`
-  const m = takes[0]?.getScreenCTM()
+  const first = takes[0]
+  if (!first) return void delete el.dataset.hot
+  const m = first.getScreenCTM()
   const box = m && boxOf(takes, groups)
   if (!m || !box) return void delete el.dataset.hot
   // The copy's viewBox is the part's box in the room's own units, so its lines (and masks) land where they are drawn.
@@ -144,9 +147,10 @@ export function setHot(el: HTMLElement, key: string | undefined) {
     el.append(copy)
   })
   // The copies sit at the start of the grid cell; move them over the part.
-  const at = made[0].getBoundingClientRect()
+  const at = made[0]?.getBoundingClientRect()
+  if (!at) return void delete el.dataset.hot
   const move = `translate(${(box.left - at.left) * scale}px, ${(box.top - at.top) * scale}px)`
   made.forEach((copy) => (copy.style.transform = move))
-  takes[0].querySelectorAll(groups).forEach((g) => g.classList.add("fl-hot"))
+  first.querySelectorAll(groups).forEach((g) => g.classList.add("fl-hot"))
   el.dataset.hot = key
 }

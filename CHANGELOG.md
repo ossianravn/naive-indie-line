@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The drawing component now checks for an empty scene before measuring a hovered object. This fixes three type errors for projects that check array access strictly.
+
 - In a scene, line boil on hover boils only the thing under the pointer (a person, the lamp, a shelf of records) while the rest of the room keeps still; hovering a scene spot boils the object it marks, and a tap on a touch screen boils the thing tapped. Scenes group each object's lines by its key (`<g data-k>`), which changes their markup but not their drawing. Single drawings boil whole as before, and boil "art" still boils everything. The thing that boils is a copy of it laid over the room, so the room is not repainted while it boils (the first version repainted the whole scene every frame, which left parts of the home page unpainted on a large screen). The copy is the size of the thing it copies, so moving the pointer across a room no longer redraws a room-sized layer at every object it crosses, which made the home page lag.
 - `Switch` renders a native `<button>`, so a label around it or pointing at it names it in the page's HTML. Base UI's `<span>` took its name from the label only after hydration, so a switch in an island that had not hydrated yet (BAGHUSET's estimate, the docs) had no name for screen readers. It looks and toggles as before; disabled, it is a disabled button.
 - `npm run psi -- <paths>` runs PageSpeed Insights (mobile) on the live site with the key in `PSI_API_KEY` in `.env`.
